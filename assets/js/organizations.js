@@ -1,0 +1,33 @@
+// Pemetaan logo kampus yang dipakai splash screen dan direktori kampus.
+window.LG = {
+  polban: 'assets/images/inline-11.png',
+  binus: 'assets/images/inline-12.png',
+  utama: 'assets/images/inline-13.png',
+  nhi: 'assets/images/inline-14.png',
+  umb: 'assets/images/inline-15.png',
+  unpar: 'assets/images/inline-16.png',
+  utb: 'assets/images/inline-17.png',
+  itb: 'assets/images/inline-18.png',
+  tel: 'assets/images/inline-19.png',
+  unisba: 'assets/images/inline-20.png',
+  unpas: 'assets/images/inline-21.png',
+  upi: 'assets/images/inline-22.png',
+  unpad: 'assets/images/inline-23.png',
+  uin: 'assets/images/inline-24.png',
+};
+window.LGO = [
+  'uin',
+  'unpad',
+  'upi',
+  'itb',
+  'polban',
+  'tel',
+  'unisba',
+  'unpas',
+  'umb',
+  'utama',
+  'utb',
+  'unpar',
+  'binus',
+  'nhi',
+];
