@@ -193,9 +193,6 @@ lb.onclick = function () {
 })();
 
 (function () {
-  var DB_ENDPOINT = '';
-  var FORM = 'https://forms.gle/j5ZyQ7bmU9T9TqW28',
-    MAIL = 'himatcabandung@gmail.com';
   var $ = function (s, c) {
       return Array.prototype.slice.call((c || document).querySelectorAll(s));
     },
@@ -947,6 +944,11 @@ lb.onclick = function () {
     var f = ev.target,
       d = {},
       m = E('dbm');
+    if (f.elements.website.value.trim()) {
+      m.textContent = 'Terima kasih! Data Anda berhasil disimpan.';
+      m.className = '';
+      return;
+    }
     ['nama', 'angkatan', 'wa', 'domisili', 'asal', 'kampus', 'jurusan', 'status'].forEach(
       function (k) {
         d[k] = (f.elements[k].value || '').trim();
@@ -963,13 +965,7 @@ lb.onclick = function () {
       m.className = 'err';
       return;
     }
-    d.waktu = new Date().toISOString();
-    var txt = Object.keys(d)
-      .map(function (k) {
-        return k + ': ' + d[k];
-      })
-      .join('\n');
-    HIMAT.save(d, m, f, txt);
+    HIMAT.save(d, m, f);
   };
   // routing
   function route() {
