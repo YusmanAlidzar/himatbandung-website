@@ -1,6 +1,10 @@
 // Menyediakan konfigurasi bersama, pelaporan error, dan antrean pengiriman formulir.
 (function () {
-  var C = { db: '%%HIMAT_DB_ENDPOINT%%', notify: '%%HIMAT_NOTIFY_URL%%' },
+  var config = window.HIMAT_CONFIG || {},
+    C = {
+      db: typeof config.databaseEndpoint === 'string' ? config.databaseEndpoint.trim() : '',
+      notify: '%%HIMAT_NOTIFY_URL%%',
+    },
     H = (window.HIMAT = { cfg: C }),
     seen = {},
     n = 0;
@@ -57,51 +61,75 @@
   setTimeout(function () {
     if (!window.__ready) reveal();
   }, 7000);
-  H.flush = function (m, list) {
-    list = list || ls('g', 'himat_q') || [];
-    if (!list.length || !C.db) return;
-    Promise.all(
-      list.map(function (d) {
-        return fetch(C.db, { method: 'POST', mode: 'no-cors', body: JSON.stringify(d) });
-      }),
-    )
-      .then(function () {
-        ls('s', 'himat_q', []);
-        if (m) {
-          m.textContent = 'Terima kasih! Data Anda berhasil dikirim.';
-          m.className = '';
-        }
-      })
-      .catch(function () {
-        if (m) {
-          m.textContent =
-            'Belum ada koneksi. Data aman di perangkat dan dikirim otomatis saat online.';
-          m.className = 'err';
-        }
-      });
-  };
-  H.save = function (d, m, f, txt) {
+  H.save = function (d, m, f) {
     if (!C.db) {
-      m.textContent = 'Membuka aplikasi email untuk mengirim data ke pengurus...';
-      location.href =
-        'mailto:himatcabandung@gmail.com?subject=' +
-        encodeURIComponent('Database Alumni HIMAT Bandung - ' + d.nama) +
-        '&body=' +
-        encodeURIComponent(txt);
+      m.textContent = 'Formulir belum terhubung ke spreadsheet. Silakan hubungi sekretariat HIMAT.';
+      m.className = 'err';
       return;
     }
-    var q = (ls('g', 'himat_q') || []).concat([d]);
-    ls('s', 'himat_q', q);
-    f.reset();
-    m.textContent = 'Data tersimpan, mengirim ke pengurus...';
-    H.flush(m, q);
+    var requestId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+      frame = document.createElement('iframe'),
+      request = document.createElement('form'),
+      button = f.querySelector('[type="submit"]'),
+      timeout;
+
+    frame.name = 'himat-submit-' + requestId;
+    frame.title = 'Status pengiriman data alumni';
+    frame.hidden = true;
+    frame.setAttribute('aria-hidden', 'true');
+    request.method = 'POST';
+    request.action = C.db;
+    request.target = frame.name;
+    request.hidden = true;
+
+    function addField(name, value) {
+      var field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = name;
+      field.value = value;
+      request.appendChild(field);
+    }
+
+    function finish(ok) {
+      window.removeEventListener('message', onMessage);
+      window.clearTimeout(timeout);
+      if (button) button.disabled = false;
+      if (ok) {
+        f.reset();
+        m.textContent = 'Terima kasih! Data Anda berhasil disimpan.';
+        m.className = '';
+      } else {
+        m.textContent =
+          'Data belum dapat dikonfirmasi tersimpan. Periksa koneksi, coba lagi, atau hubungi sekretariat.';
+        m.className = 'err';
+      }
+      frame.remove();
+      request.remove();
+    }
+
+    function onMessage(event) {
+      var result = event.data;
+      if (!result || result.type !== 'himat-alumni-save' || result.requestId !== requestId) return;
+      finish(result.ok === true);
+    }
+
+    addField('requestId', requestId);
+    addField('payload', JSON.stringify(d));
+    window.addEventListener('message', onMessage);
+    if (button) button.disabled = true;
+    m.textContent = 'Mengirim data ke spreadsheet...';
+    m.className = '';
+    document.body.appendChild(frame);
+    document.body.appendChild(request);
+    timeout = window.setTimeout(function () {
+      finish(false);
+    }, 30000);
+
+    try {
+      request.submit();
+    } catch (error) {
+      H.report('database-submit', error.message || error);
+      finish(false);
+    }
   };
-  addEventListener('online', function () {
-    H.flush();
-  });
-  addEventListener('load', function () {
-    setTimeout(function () {
-      H.flush();
-    }, 3000);
-  });
 })();
