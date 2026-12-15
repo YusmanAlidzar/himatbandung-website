@@ -1622,6 +1622,7 @@ lb.onclick = function () {
       ang: [
         'M. Alvin Kurniawan',
         'M. Fajar Muntaha',
+        'M. Najib Saepul Alam Ulumuddin',
         'M. Subhan Asy’arie',
         'Meisya Putri Hidayat',
         'Nisrina Qathtunada Elbarida',
@@ -1642,7 +1643,7 @@ lb.onclick = function () {
           'Informasi terkini: hari besar, beasiswa, dan kabar terbaru.',
         ],
         [
-          'Kabul (Kalam Bulanan)',
+          'Himat Aksara',
           'Nisrina',
           'Sebulan sekali',
           'Motivasi dan kata mutiara dari berbagai tokoh dalam desain visual.',
